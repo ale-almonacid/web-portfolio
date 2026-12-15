@@ -6,12 +6,14 @@ import { projects } from "@/data/projects"
 import CardCTA from "@/components/CardCTA"
 import NextProjectCard from "@/components/NextProjectCard"
 import { Separator } from "@/components/ui/separator"
+import AuditAnnotations, { type AuditIssue } from "@/components/AuditAnnotations"
 
 //icons
 import { Swords } from 'lucide-react'
 
 //images
 import Workflow from "@/assets/betterlife-assets/workflow.svg"
+import V1Screen from "@/assets/betterlife-assets/V1-screen.png"
 import Image0401 from "@/assets/betterlife-assets/04-01.png"
 import Image0402 from "@/assets/betterlife-assets/04-02.png"
 import HierarchyV1 from "@/assets/betterlife-assets/Hierarchy-V1.png"
@@ -35,20 +37,6 @@ import FinalVisuals from "@/assets/betterlife-assets/Final-visuals.png"
 import BeforeAfterSlider from "@/components/BeforeAfterSlider"
 
 
-// Temporary box that marks where an image goes. `ratio` is the image's
-// width/height from Figma, so the box already takes the right amount of space.
-// Replace each one with <img src={...} alt="" className="w-full rounded-lg" />.
-function ImagePlaceholder({ label, ratio }: { label: string; ratio: string }) {
-  return (
-    <div
-      style={{ aspectRatio: ratio }}
-      className="flex w-full items-center justify-center rounded-lg border border-dashed border-border bg-card p-4 text-center text-xs text-muted-foreground"
-    >
-      {label}
-    </div>
-  )
-}
-
 // Image with a small "V1 (AI made)" / "V2 (redesign)" label in a top corner.
 // `badgeSide` picks the corner: "left" (default) or "right".
 type VersionImageProps = { src: string; label: string; badgeSide?: "left" | "right" }
@@ -63,6 +51,42 @@ function VersionImage({ src, label, badgeSide = "left" }: VersionImageProps) {
     </div>
   )
 }
+
+const auditIssues: AuditIssue[] = [
+  {
+    title: "Chapter selection gets lost",
+    description: "Low contrast and its position make it easy to miss, and the horizontal scroll hides the chapter number.",
+    dot: { x: 10.7, y: 14.3 },
+    labelTop: 175,
+    labelWidth: 238,
+    bend: { x: 423, y: 124.5 },
+    mobile: { placement: "bottom", align: "start" },
+  },
+  {
+    title: "Incorrect image ratio",
+    description: "The incorrect image ratio made the pictures hard to understand. Making it bigger in this layout would have pushed more content below the fold.",
+    dot: { x: 83.4, y: 48.2 },
+    labelTop: 280,
+    labelWidth: 300,
+    mobile: { placement: "top", align: "end" },
+  },
+  {
+    title: "Audio button hidden on scroll",
+    description: "The \"Read aloud\" button scrolls out of view, so users have to scroll back up to stop the audio. There's also no pause: pressing it again restarts the audio.",
+    dot: { x: 31.3, y: 68.2 },
+    labelTop: 385,
+    labelWidth: 287,
+    mobile: { placement: "top", align: "center" },
+  },
+  {
+    title: "Unclear buttons (icons without labels)",
+    description: "These icons set the language level (easy, standard or scientific), but icons alone don't make that clear.",
+    dot: { x: 36.4, y: 86 },
+    labelTop: 490,
+    labelWidth: 283,
+    mobile: { placement: "top", align: "center" },
+  },
+]
 
 const outcomeStats = [
   { value: "10/12", label: "10 of 12 testers completed the first chapter" },
@@ -100,7 +124,11 @@ function BetterLifePage() {
           <p className="text-sm/6 text-muted-foreground lg:text-[16px]/6.5">At Arlt Labs we build with an AI-assisted workflow: brainstorming, specs, AI prototype, design audit, iteration and user testing, in fast cycles. Instead of starting from a blank page, I audit each prototype, then use Figma MCP to turn it into editable layers and explore better solutions. AI speeds up the early flows, and I focus on refinement and usability.</p>
         </div>
 
-        <img src={Workflow} alt="" className="w-full max-w-[795px]" />
+        {/* Fixed light background (not a theme token) so the diagram's dark
+            text stays readable in dark mode too. */}
+        <div className="flex w-full justify-center rounded-lg bg-bluegray-50 px-4 py-8 lg:py-12">
+          <img src={Workflow} alt="" className="w-full max-w-[795px]" />
+        </div>
 
         </div>
 
@@ -152,7 +180,14 @@ function BetterLifePage() {
           <p className="text-sm/6 text-muted-foreground lg:text-[16px]/6.5">The V1 UI was fully AI-generated from our specs. It delivered the planned features, such as read-aloud audio and a choice of language level (easy, standard or scientific). But it had a noticeably AI-generated look, which can hurt trust, and several usability issues. Both showed in how first users used it and help explain the low engagement.</p>
         </div>
 
-        <ImagePlaceholder label="Audit: V1 screen with UX issues" ratio="1038 / 595" />
+        <AuditAnnotations
+          image={V1Screen}
+          imageAlt="BetterLife V1 learning screen, generated with AI"
+          badge="V1 (AI made)"
+          summaryTitle={<>Overall look & feel is <span className="text-[#e6524c]">cramped</span> and generic</>}
+          summaryText="Inconsistent colours, buttons and icons, weak hierarchy and no optical alignment made it look unprofessional. On top of that, I found these UX issues:"
+          issues={auditIssues}
+        />
 
         </div>
 
