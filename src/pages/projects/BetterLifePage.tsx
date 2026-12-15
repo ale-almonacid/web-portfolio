@@ -76,7 +76,7 @@ const auditIssues: AuditIssue[] = [
     dot: { x: 31.3, y: 68.2 },
     labelTop: 385,
     labelWidth: 287,
-    mobile: { placement: "top", align: "center" },
+    mobile: { placement: "top", align: "center", y: 63.5 },
   },
   {
     title: "Unclear buttons (icons without labels)",
