@@ -11,6 +11,9 @@ type Props = {
   /** Where the divider starts, in % from the left. */
   initial?: number
   className?: string
+  /** Classes for both images. Default "object-cover" fills the box and crops.
+      Use "object-contain" + padding for transparent images on a background colour. */
+  imageClassName?: string
 }
 
 // The little curved notch at the top and bottom of the divider.
@@ -43,6 +46,7 @@ function BeforeAfterSlider({
   afterLabel = "After",
   initial = 50,
   className = "",
+  imageClassName = "object-cover",
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState(initial)
@@ -99,7 +103,7 @@ function BeforeAfterSlider({
         src={after}
         alt={afterAlt}
         draggable={false}
-        className="block h-full w-full object-cover"
+        className={`block h-full w-full ${imageClassName}`}
       />
 
       {/* Before (left side) on top, clipped at the divider */}
@@ -108,7 +112,7 @@ function BeforeAfterSlider({
         alt={beforeAlt}
         draggable={false}
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
-        className="absolute inset-0 h-full w-full object-cover"
+        className={`absolute inset-0 h-full w-full ${imageClassName}`}
       />
 
       {/* Labels */}
@@ -132,7 +136,7 @@ function BeforeAfterSlider({
         style={{ left: `${position}%` }}
         className="absolute inset-y-0 z-1 w-0 outline-none focus-visible:[&>.bar]:ring-2 focus-visible:[&>.bar]:ring-ring"
       >
-        <div className="bar absolute inset-y-0 left-0 w-2 -translate-x-1/2 bg-background lg:w-3" />
+        <div className="bar absolute inset-y-0 left-0 w-3 -translate-x-1/2 bg-background" />
         <Notch className="top-0" />
         <Notch className="bottom-0 rotate-180" />
         <div

@@ -26,8 +26,8 @@ import ReadMoreV1 from "@/assets/betterlife-assets/Read-more-V1.png"
 import ReadMoreV2 from "@/assets/betterlife-assets/Read-more-V2.png"
 import ScientificViewV1 from "@/assets/betterlife-assets/Scientific-view-V1.png"
 import ScientificViewV2 from "@/assets/betterlife-assets/Scientific-view-V2.png"
-import DesktopV1 from "@/assets/betterlife-assets/Desktop-V1.png"
-import DesktopV2 from "@/assets/betterlife-assets/Desktop-V2.png"
+import DesktopV1 from "@/assets/betterlife-assets/Desktop-browser-V1.png"
+import DesktopV2 from "@/assets/betterlife-assets/Desktop-browser-V2.png"
 
 import Responsiveness01 from "@/assets/betterlife-assets/Responsiveness-01.png"
 import Responsiveness02 from "@/assets/betterlife-assets/Responsiveness-02.png"
@@ -84,7 +84,7 @@ const auditIssues: AuditIssue[] = [
     dot: { x: 36.4, y: 86 },
     labelTop: 490,
     labelWidth: 283,
-    mobile: { placement: "top", align: "center" },
+    mobile: { placement: "bottom", align: "center", y: 87 },
   },
 ]
 
@@ -215,8 +215,8 @@ function BetterLifePage() {
 
         <Separator></Separator>
 
-        {/* row 1: image left, text right */}
-        <div id="columns1" className="flex w-full flex-col items-center gap-8 lg:flex-row lg:gap-16">
+        {/* row 1: image left, text right (text first on mobile) */}
+        <div id="columns1" className="flex w-full flex-col-reverse items-center gap-8 lg:flex-row lg:gap-16">
           <div className="w-full lg:w-1/2">
             <div className="flex flex-col gap-3">
               <VersionImage src={HierarchyV1} label="V1 (AI made)" badgeSide="right" />
@@ -229,8 +229,8 @@ function BetterLifePage() {
           </div>
         </div>
 
-        {/* row 2: text left, image right (image first on mobile) */}
-        <div id="columns2" className="flex w-full flex-col-reverse items-center gap-8 lg:flex-row lg:gap-16">
+        {/* row 2: text left, image right (text first on mobile) */}
+        <div id="columns2" className="flex w-full flex-col items-center gap-8 lg:flex-row lg:gap-16">
           <div className="flex flex-col gap-1 lg:w-1/2">
             <h3 className="text-sm font-medium lg:text-base">Dedicated screen for picking the chapters</h3>
             <p className="text-sm/6 text-muted-foreground lg:text-[16px]/6.5">In V1, chapter navigation was a row of low-contrast dots squeezed into the top bar, with no chapter names and an unclear current position. In V2 it moved to a <span className="font-semibold">dedicated Chapters screen</span>, opened from the side menu. Chapters are <span className="font-semibold">listed by name and grouped into sections</span>, so users can see the full structure of the content and jump straight to any chapter. The current chapter is highlighted, which makes it easy to keep track of progress.</p>
@@ -243,8 +243,8 @@ function BetterLifePage() {
           </div>
         </div>
 
-        {/* row 3: image left, text right */}
-        <div id="columns3" className="flex w-full flex-col items-center gap-8 lg:flex-row lg:gap-16">
+        {/* row 3: image left, text right (text first on mobile) */}
+        <div id="columns3" className="flex w-full flex-col-reverse items-center gap-8 lg:flex-row lg:gap-16">
           <div className="w-full lg:w-1/2">
             <div className="flex flex-col gap-3">
               <VersionImage src={LanguageV1} label="V1 (AI made)" badgeSide="right" />
@@ -273,6 +273,7 @@ function BetterLifePage() {
   afterAlt="Read more view in V2"
   beforeLabel="V1 (AI made)"
   afterLabel="V2 (redesign)"
+  className="aspect-[4/5] md:aspect-auto"
 />
           </div>
           <div className="flex flex-col gap-4">
@@ -287,6 +288,7 @@ function BetterLifePage() {
   afterAlt="Read more view in V2"
   beforeLabel="V1 (AI made)"
   afterLabel="V2 (redesign)"
+  className="aspect-[4/5] md:aspect-auto"
 />
           </div>
         </div>
@@ -310,8 +312,8 @@ function BetterLifePage() {
         </div>
 
         <div className="flex w-full flex-col gap-4">
-          <img src={Responsiveness01} alt="" className="w-full rounded-lg" />
-          <img src={Responsiveness02} alt="" className="w-full rounded-lg" />
+          <img src={Responsiveness01} alt="" className="aspect-[4/3] w-full rounded-lg object-cover md:aspect-auto" />
+          <img src={Responsiveness02} alt="" className="aspect-[4/3] w-full rounded-lg object-cover md:aspect-auto" />
         </div>
 
         <div className="flex w-full flex-col gap-1">
@@ -322,10 +324,14 @@ function BetterLifePage() {
         <BeforeAfterSlider
   before={DesktopV1}
   after={DesktopV2}
-  beforeAlt="Read more view in V1"
-  afterAlt="Read more view in V2"
+  beforeAlt="Desktop version of V1"
+  afterAlt="Desktop version of V2"
   beforeLabel="V1 (AI made)"
   afterLabel="V2 (redesign)"
+  // transparent images on a green background: square on mobile,
+  // the original wide ratio from md up
+  className="aspect-square bg-[#274E43] md:aspect-[2062/1050]"
+  imageClassName="object-contain p-4 md:p-8 lg:p-12"
 />
 
         </div>
@@ -355,7 +361,7 @@ function BetterLifePage() {
           ))}
         </ul>
 
-        <img src={FinalVisuals} alt="" className="w-full rounded-lg" />
+        <img src={FinalVisuals} alt="" className="aspect-square w-full rounded-lg object-cover md:aspect-auto" />
 
         <div className="w-full flex flex-col gap-4">
         <h3 className="text-xl">Thanks for reading!</h3>

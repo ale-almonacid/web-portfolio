@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { ReactNode } from "react"
-import { ChevronDown, CircleX } from "lucide-react"
+import { ChevronDown, CircleX, Eye, EyeOff } from "lucide-react"
 
 export type AuditIssue = {
   title: string
@@ -14,7 +14,13 @@ export type AuditIssue = {
       go around content instead of straight through it. */
   bend?: { x: number; y: number }
   /** Mobile: tooltip above or below the dot, and which side of the dot it sits on. */
-  mobile: { placement: "top" | "bottom"; align: "start" | "center" | "end" }
+  mobile: {
+    placement: "top" | "bottom"
+    align: "start" | "center" | "end"
+    /** Optional: point the mobile tooltip at a different height than the
+        desktop dot (in % of the image), e.g. the bottom edge of a button. */
+    y?: number
+  }
 }
 
 type Props = {
@@ -181,8 +187,11 @@ function Tooltip({
 
   return (
     <div
-      className={`absolute ${open ? "z-20" : "z-10"}`}
-      style={{ left: `${issue.dot.x}%`, top: `${issue.dot.y}%` }}
+      // drop-shadow (a filter) is on the wrapper, so it outlines the bubble AND the
+      // caret as one shape. Values from Figma: x 0, y 8, blur 19, #101828 at 40%.
+      // CSS drop-shadow has no "spread", so Figma's -4 spread can't be copied.
+      className={`absolute drop-shadow-[0_8px_19px_rgba(16,24,40,0.4)] ${open ? "z-20" : "z-10"}`}
+      style={{ left: `${issue.dot.x}%`, top: `${issue.mobile.y ?? issue.dot.y}%` }}
     >
       {/* caret pointing at the dot */}
       <span aria-hidden className={`absolute left-0 size-3 -translate-x-1/2 rotate-45 bg-background ${caret}`} />
@@ -191,7 +200,7 @@ function Tooltip({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className={`absolute ${vertical} ${horizontal} w-max max-w-[min(15rem,70vw)] rounded-md bg-background px-2.5 py-1.5 text-left shadow-md`}
+        className={`absolute ${vertical} ${horizontal} w-max max-w-[min(15rem,70vw)] rounded-md bg-background px-2.5 py-1.5 text-left`}
       >
         {/* Icon | text column | chevron. The description sits inside the text
             column, so it lines up with the title (same as desktop). */}
@@ -213,10 +222,28 @@ function Tooltip({
 function MobileDiagram({ image, imageAlt, badge, summaryTitle, summaryText, issues }: Props) {
   // Only one tooltip open at a time. null = all closed.
   const [openIndex, setOpenIndex] = useState<number | null>(null)
+  // Eye toggle: show or hide all the tooltips, so the screenshot can be seen clean.
+  const [showTooltips, setShowTooltips] = useState(true)
+
+  const toggleTooltips = () => {
+    setShowTooltips(!showTooltips)
+    setOpenIndex(null) // start with all closed when they come back
+  }
 
   return (
     <div className="relative flex w-full flex-col gap-6 rounded-lg bg-secondary px-4 pt-14 pb-4 lg:hidden">
       <Badge>{badge}</Badge>
+
+      {/* Same style as the badge, in the top-right corner */}
+      <button
+        type="button"
+        onClick={toggleTooltips}
+        aria-pressed={!showTooltips}
+        aria-label={showTooltips ? "Hide annotations" : "Show annotations"}
+        className="absolute top-3 right-3 z-30 flex size-7 items-center justify-center rounded-md border border-white/20 bg-black/60 text-white backdrop-blur-sm"
+      >
+        {showTooltips ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+      </button>
 
       <div className="relative mx-auto w-[72%] max-w-80">
         <img
@@ -224,7 +251,7 @@ function MobileDiagram({ image, imageAlt, badge, summaryTitle, summaryText, issu
           alt={imageAlt}
           className="w-full drop-shadow-[12px_16px_28px_rgba(7,29,28,0.3)]"
         />
-        {issues.map((issue, i) => (
+        {showTooltips && issues.map((issue, i) => (
           <Tooltip
             key={issue.title}
             issue={issue}
@@ -234,7 +261,9 @@ function MobileDiagram({ image, imageAlt, badge, summaryTitle, summaryText, issu
         ))}
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">Tap a label to read more</p>
+      <p className="text-center text-xs text-muted-foreground">
+        {showTooltips ? "Tap a label to read more" : "Tap the eye to show the issues"}
+      </p>
 
       <Summary title={summaryTitle} text={summaryText} />
     </div>
