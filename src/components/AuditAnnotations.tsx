@@ -198,22 +198,25 @@ function Tooltip({
       className={`absolute ${open ? "z-20" : "z-10"}`}
       style={{ left: `${issue.dot.x}%`, top: `${issue.mobile.y ?? issue.dot.y}%` }}
     >
-      {/* drop-shadow (a filter) outlines the bubble AND the caret as one shape.
-          Figma: x 0, y 8, blur 19, #101828 at 40% (CSS has no spread for it).
-          It must sit on this bubble-sized box, not on the 0×0 anchor:
-          Safari clips filtered content to the box of the element that has
-          the filter, so on the anchor the bubble got cut off. */}
+      {/* Bubble-sized box: holds the caret and the button. Shadows are plain
+          box-shadows, not a drop-shadow filter: Safari kept leftover bits of
+          filtered shadows on screen after a tooltip opened and closed. */}
       <div
-        className={`absolute ${vertical} ${horizontal} w-max max-w-[min(15rem,70vw)] drop-shadow-[0_8px_19px_rgba(16,24,40,0.4)]`}
+        className={`absolute ${vertical} ${horizontal} w-max max-w-[min(15rem,70vw)]`}
       >
-        {/* caret pointing at the dot */}
-        <span aria-hidden className={`absolute size-3 rotate-45 bg-background ${caretX} ${caretY}`} />
+        {/* caret: a soft shadow all around (no offset, because the square is
+            rotated and an offset would turn diagonal). The button is drawn on
+            top of it, so only the part sticking out shows. */}
+        <span
+          aria-hidden
+          className={`absolute size-3 rotate-45 bg-background shadow-[0_0_6px_rgba(16,24,40,0.25)] ${caretX} ${caretY}`}
+        />
 
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="relative block w-full rounded-md bg-background px-2.5 py-1.5 text-left"
+        className="relative block w-full rounded-md bg-background px-2.5 py-1.5 text-left shadow-[0_8px_19px_-4px_rgba(16,24,40,0.4)]"
       >
         {/* Icon | text column | chevron. The description sits inside the text
             column, so it lines up with the title (same as desktop). */}
