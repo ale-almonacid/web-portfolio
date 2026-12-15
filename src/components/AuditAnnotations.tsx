@@ -179,28 +179,41 @@ function Tooltip({
 }) {
   const { placement, align } = issue.mobile
 
-  // The anchor is a 0×0 point on the dot. The bubble is placed around it.
+  // The anchor is a 0×0 point on the dot. Inside it, a box the size of the
+  // bubble is placed around that point. The caret is drawn on the edge of
+  // that box, right where the dot is.
   const vertical = placement === "bottom" ? "top-2.5" : "bottom-2.5"
   const horizontal =
     align === "start" ? "-left-4" : align === "end" ? "-right-4" : "left-0 -translate-x-1/2"
-  const caret = placement === "bottom" ? "top-1" : "bottom-1"
+  const caretY = placement === "bottom" ? "-top-1.5" : "-bottom-1.5"
+  const caretX =
+    align === "start"
+      ? "left-4 -translate-x-1/2"
+      : align === "end"
+        ? "right-4 translate-x-1/2"
+        : "left-1/2 -translate-x-1/2"
 
   return (
     <div
-      // drop-shadow (a filter) is on the wrapper, so it outlines the bubble AND the
-      // caret as one shape. Values from Figma: x 0, y 8, blur 19, #101828 at 40%.
-      // CSS drop-shadow has no "spread", so Figma's -4 spread can't be copied.
-      className={`absolute drop-shadow-[0_8px_19px_rgba(16,24,40,0.4)] ${open ? "z-20" : "z-10"}`}
+      className={`absolute ${open ? "z-20" : "z-10"}`}
       style={{ left: `${issue.dot.x}%`, top: `${issue.mobile.y ?? issue.dot.y}%` }}
     >
-      {/* caret pointing at the dot */}
-      <span aria-hidden className={`absolute left-0 size-3 -translate-x-1/2 rotate-45 bg-background ${caret}`} />
+      {/* drop-shadow (a filter) outlines the bubble AND the caret as one shape.
+          Figma: x 0, y 8, blur 19, #101828 at 40% (CSS has no spread for it).
+          It must sit on this bubble-sized box, not on the 0×0 anchor:
+          Safari clips filtered content to the box of the element that has
+          the filter, so on the anchor the bubble got cut off. */}
+      <div
+        className={`absolute ${vertical} ${horizontal} w-max max-w-[min(15rem,70vw)] drop-shadow-[0_8px_19px_rgba(16,24,40,0.4)]`}
+      >
+        {/* caret pointing at the dot */}
+        <span aria-hidden className={`absolute size-3 rotate-45 bg-background ${caretX} ${caretY}`} />
 
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className={`absolute ${vertical} ${horizontal} w-max max-w-[min(15rem,70vw)] rounded-md bg-background px-2.5 py-1.5 text-left`}
+        className="relative block w-full rounded-md bg-background px-2.5 py-1.5 text-left"
       >
         {/* Icon | text column | chevron. The description sits inside the text
             column, so it lines up with the title (same as desktop). */}
@@ -215,6 +228,7 @@ function Tooltip({
           />
         </span>
       </button>
+      </div>
     </div>
   )
 }
