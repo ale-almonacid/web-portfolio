@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Clock5 } from "lucide-react"
 import { UserPen } from "lucide-react"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ArrowUpRight } from "lucide-react"
 
 import type { Project } from "@/data/projects"
 
@@ -16,6 +16,30 @@ import Tag from "@/components/Tag"
 import { Link } from "react-router"
 
 type Props = { project: Project, children: ReactNode }
+
+// "Live app" button + password, only for projects that have a liveUrl.
+function LiveAppLink({ project }: { project: Project }) {
+  if (!project.liveUrl) return null
+
+  return (
+    <div className="flex flex-wrap items-center gap-4 pt-2">
+      <Button
+        variant="outline"
+        size="sm"
+        nativeButton={false}
+        render={<a href={project.liveUrl} target="_blank" rel="noopener noreferrer" />}
+      >
+        Live app
+        <ArrowUpRight data-icon="inline-end" />
+      </Button>
+      {project.livePassword && (
+        <p className="text-sm text-muted-foreground">
+          Password: <span className="font-medium text-foreground">{project.livePassword}</span>
+        </p>
+      )}
+    </div>
+  )
+}
 
 function ProjectHero({ project, children }: Props) {
   const toolCols =
@@ -118,6 +142,7 @@ function ProjectHero({ project, children }: Props) {
           <p id="overview-text" className="text-sm/6 text-muted-foreground">
             {children}
           </p>
+          <LiveAppLink project={project} />
         </div>
 
         <div
@@ -214,6 +239,7 @@ function ProjectHero({ project, children }: Props) {
           <p id="overview-text" className="text-[16px]/6.5 text-muted-foreground">
             {children}
           </p>
+          <LiveAppLink project={project} />
         </div>
 
         <div

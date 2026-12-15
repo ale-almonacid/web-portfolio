@@ -41,6 +41,8 @@ export type Project = {
   uiImageMobile?: string       
   tags?: TagName[]         // tags
   darkBg?: boolean
+  liveUrl?: string          // link to the live app
+  livePassword?: string     // shown next to the live app button
 }
 
 export const projects: Project[] = [
@@ -81,6 +83,8 @@ export const projects: Project[] = [
     ovImage: overviewImg2,
     tags: ["Mobile-first", "Cross-platform (iOS / Android / Web)", "0→1"],
     darkBg: true,
+    liveUrl: "https://preview.betterlife.guide/",
+    livePassword: "betterlife2026",
   },
   {
     slug: "itinote",
