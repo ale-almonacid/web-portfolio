@@ -274,6 +274,7 @@ function BetterLifePage() {
   beforeLabel="V1 (AI made)"
   afterLabel="V2 (redesign)"
   className="aspect-[4/5] md:aspect-auto"
+  autoPlay
 />
           </div>
           <div className="flex flex-col gap-4">
@@ -289,6 +290,8 @@ function BetterLifePage() {
   beforeLabel="V1 (AI made)"
   afterLabel="V2 (redesign)"
   className="aspect-[4/5] md:aspect-auto"
+  autoPlay
+  autoPlayDelay={2600}
 />
           </div>
         </div>
@@ -332,6 +335,7 @@ function BetterLifePage() {
   // the original wide ratio from md up
   className="aspect-square bg-[#274E43] md:aspect-[2062/1050]"
   imageClassName="object-contain p-4 md:p-8 lg:p-12"
+  autoPlay
 />
 
         </div>
