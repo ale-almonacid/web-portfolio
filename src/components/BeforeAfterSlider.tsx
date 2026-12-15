@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import type { KeyboardEvent, PointerEvent } from "react"
 
 type Props = {
@@ -52,11 +52,36 @@ function BeforeAfterSlider({
   const [position, setPosition] = useState(initial)
   const [dragging, setDragging] = useState(false)
 
-  const moveTo = useCallback((clientX: number) => {
+  // Badges hide when the divider reaches them, so only the label of the image
+  // you're actually looking at is shown.
+  const beforeLabelRef = useRef<HTMLSpanElement>(null)
+  const afterLabelRef = useRef<HTMLSpanElement>(null)
+  const [hideBefore, setHideBefore] = useState(false)
+  const [hideAfter, setHideAfter] = useState(false)
+
+  // Every move goes through here: it saves the new position and checks
+  // whether the divider is now over one of the badges.
+  const updatePosition = (next: number) => {
+    const p = clamp(next)
+    setPosition(p)
+
+    const width = containerRef.current?.offsetWidth
+    const before = beforeLabelRef.current
+    const after = afterLabelRef.current
+    if (!width || !before || !after) return
+
+    // Badge edges as % of the slider width, same unit as `position`.
+    const beforeRightEdge = ((before.offsetLeft + before.offsetWidth) / width) * 100
+    const afterLeftEdge = (after.offsetLeft / width) * 100
+    setHideBefore(p < beforeRightEdge)
+    setHideAfter(p > afterLeftEdge)
+  }
+
+  const moveTo = (clientX: number) => {
     const box = containerRef.current?.getBoundingClientRect()
     if (!box) return
-    setPosition(clamp(((clientX - box.left) / box.width) * 100))
-  }, [])
+    updatePosition(((clientX - box.left) / box.width) * 100)
+  }
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -83,7 +108,7 @@ function BeforeAfterSlider({
     }
     if (e.key in keys) {
       e.preventDefault()
-      setPosition(clamp(keys[e.key]))
+      updatePosition(keys[e.key])
     }
   }
 
@@ -116,10 +141,16 @@ function BeforeAfterSlider({
       />
 
       {/* Labels */}
-      <span className="pointer-events-none absolute top-3 left-3 z-3 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-xs text-white backdrop-blur-sm lg:top-4 lg:left-4">
+      <span
+        ref={beforeLabelRef}
+        className={`pointer-events-none absolute top-3 left-3 z-3 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-xs text-white backdrop-blur-sm transition-opacity duration-200 lg:top-4 lg:left-4 ${hideBefore ? "opacity-0" : "opacity-100"}`}
+      >
         {beforeLabel}
       </span>
-      <span className="pointer-events-none absolute top-3 right-3 z-3 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-xs text-white backdrop-blur-sm lg:top-4 lg:right-4">
+      <span
+        ref={afterLabelRef}
+        className={`pointer-events-none absolute top-3 right-3 z-3 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-xs text-white backdrop-blur-sm transition-opacity duration-200 lg:top-4 lg:right-4 ${hideAfter ? "opacity-0" : "opacity-100"}`}
+      >
         {afterLabel}
       </span>
 
